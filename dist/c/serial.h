@@ -40,17 +40,22 @@
 #define JD_SERIAL_REG_PARITY_MODE 0x83
 
 /**
- * Read-write # uint8_t. A positive, non-zero value indicating the size of the read and write buffers that should be created.
+ * Read-write # uint32_t. A positive, non-zero value indicating the size of the read and write buffers that should be created.
  */
 #define JD_SERIAL_REG_BUFFER_SIZE 0x84
 
 /**
- * Argument: data bytes. Send a buffer of data over the serial transport.
+ * Constant # uint32_t. The maximum buffer size supported by the service.
+ */
+#define JD_SERIAL_REG_MAX_BUFFER_SIZE 0x180
+
+/**
+ * Argument: data pipe (bytes). Send a buffer of data over the serial transport.
  */
 #define JD_SERIAL_CMD_SEND 0x80
 
 /**
- * Argument: data bytes. Raised when a buffer of data is received.
+ * Argument: data pipe (bytes). Raised when a buffer of data is received.
  */
 #define JD_SERIAL_CMD_RECEIVED 0x80
 

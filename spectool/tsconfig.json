@@ -1,4 +1,3 @@
-  
 {
     "compilerOptions": {
         "module": "commonjs",
@@ -8,8 +7,11 @@
         "outDir": "built",
         "noImplicitThis": true,
         "noImplicitAny": true,
-        "types": [ ],
-        "moduleResolution": "node"
+        "types": [],
+        "moduleResolution": "node",
+        "ignoreDeprecations": "6.0",
+        "strictNullChecks": false,
+        "useUnknownInCatchVariables": false
     },
     "include": [
         "*.ts"

@@ -24,8 +24,8 @@
 typedef struct jd_i2c_transaction {
     uint8_t address;
     uint8_t num_read; // B
-    uint8_t write_buf[0];
-} jd_i2c_transaction_t;
+    uint8_t write_buf[12];  // pipe
+} __attribute__((packed)) jd_i2c_transaction_t;
 
 
 /**
@@ -33,8 +33,8 @@ typedef struct jd_i2c_transaction {
  */
 typedef struct jd_i2c_transaction_report {
     uint8_t status;  // Status
-    uint8_t read_buf[0];
-} jd_i2c_transaction_report_t;
+    uint8_t read_buf[12];  // pipe
+} __attribute__((packed)) jd_i2c_transaction_report_t;
 
 
 #endif

@@ -237,12 +237,28 @@
         {
           "name": "_",
           "unit": "#",
-          "type": "u8",
-          "storage": 1,
+          "type": "u32",
+          "storage": 4,
           "isSimpleType": true
         }
       ],
-      "packFormat": "u8"
+      "packFormat": "u32"
+    },
+    {
+      "kind": "const",
+      "name": "max_buffer_size",
+      "identifier": 384,
+      "description": "The maximum buffer size supported by the service.",
+      "fields": [
+        {
+          "name": "_",
+          "unit": "#",
+          "type": "u32",
+          "storage": 4,
+          "isSimpleType": true
+        }
+      ],
+      "packFormat": "u32"
     },
     {
       "kind": "command",
@@ -252,13 +268,13 @@
       "fields": [
         {
           "name": "data",
-          "type": "bytes",
-          "storage": 0,
-          "isSimpleType": true
+          "type": "pipe",
+          "storage": 12
         }
       ],
       "unique": true,
-      "packFormat": "b"
+      "pipeType": "send",
+      "packFormat": "b[12]"
     },
     {
       "kind": "report",
@@ -268,12 +284,12 @@
       "fields": [
         {
           "name": "data",
-          "type": "bytes",
-          "storage": 0,
-          "isSimpleType": true
+          "type": "pipe",
+          "storage": 12
         }
       ],
-      "packFormat": "b"
+      "pipeType": "received",
+      "packFormat": "b[12]"
     }
   ],
   "tags": [

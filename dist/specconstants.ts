@@ -738,6 +738,28 @@ export namespace AcidityRegPack {
     export const MaxAcidity = "u4.12"
 }
 
+// Service ADC constants
+export const SRV_ADC = 0x1d723135
+export enum ADCReg {
+    /**
+     * For each pin that has been configured to `AnalogIn` in the GPIO service, the pin number and value is returned to the client. This is streamed at a low-ish speed, but it's also automatically reported whenever
+     * an input pin changes value (throttled to ~100Hz).
+     *
+     * ```
+     * const [rest] = jdunpack<[([number, number])[]]>(buf, "r: u8 u16.16")
+     * const [pin, value] = rest[0]
+     * ```
+     */
+    State = 0x101,
+}
+
+export namespace ADCRegPack {
+    /**
+     * Pack format for 'state' data.
+     */
+    export const State = "r: u8 u16.16"
+}
+
 // Service Air Pressure constants
 export const SRV_AIR_PRESSURE = 0x1e117cea
 export enum AirPressureReg {
@@ -1013,6 +1035,138 @@ export namespace ArcadeSoundRegPack {
      * Pack format for 'buffer_pending' data.
      */
     export const BufferPending = "u32"
+}
+
+// Service Audio constants
+export const SRV_AUDIO = 0x1f9cdb36
+export enum AudioReg {
+    /**
+     * Read-write Hz uint32_t. The sample rate for the audio stream.
+     *
+     * ```
+     * const [sampleRate] = jdunpack<[number]>(buf, "u32")
+     * ```
+     */
+    SampleRate = 0x80,
+
+    /**
+     * Constant Hz uint32_t. The maximum sample rate supported.
+     *
+     * ```
+     * const [maxSampleRate] = jdunpack<[number]>(buf, "u32")
+     * ```
+     */
+    MaxSampleRate = 0x180,
+
+    /**
+     * Read-write uint8_t. The number of bits per sample for the audio stream.
+     *
+     * ```
+     * const [bitsPerSample] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    BitsPerSample = 0x81,
+
+    /**
+     * Constant uint8_t. The maximum number of bits per sample supported.
+     *
+     * ```
+     * const [maxBitsPerSample] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    MaxBitsPerSample = 0x181,
+
+    /**
+     * Read-write u0.8 (uint8_t). The volume for the audio stream, between 0 and 1.
+     *
+     * ```
+     * const [volume] = jdunpack<[number]>(buf, "u0.8")
+     * ```
+     */
+    Volume = 0x82,
+
+    /**
+     * Constant B uint32_t. The maximum size of the audio buffer in bytes.
+     *
+     * ```
+     * const [bufferSize] = jdunpack<[number]>(buf, "u32")
+     * ```
+     */
+    BufferSize = 0x182,
+
+    /**
+     * Read-only bool (uint8_t). Whether the audio stream is currently playing.
+     *
+     * ```
+     * const [playing] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    Playing = 0x183,
+}
+
+export namespace AudioRegPack {
+    /**
+     * Pack format for 'sample_rate' data.
+     */
+    export const SampleRate = "u32"
+
+    /**
+     * Pack format for 'max_sample_rate' data.
+     */
+    export const MaxSampleRate = "u32"
+
+    /**
+     * Pack format for 'bits_per_sample' data.
+     */
+    export const BitsPerSample = "u8"
+
+    /**
+     * Pack format for 'max_bits_per_sample' data.
+     */
+    export const MaxBitsPerSample = "u8"
+
+    /**
+     * Pack format for 'volume' data.
+     */
+    export const Volume = "u0.8"
+
+    /**
+     * Pack format for 'buffer_size' data.
+     */
+    export const BufferSize = "u32"
+
+    /**
+     * Pack format for 'playing' data.
+     */
+    export const Playing = "u8"
+}
+
+export enum AudioCmd {
+    /**
+     * Load data into the buffer. If `start_playing` is set to true, the audio will play immediately.
+     *
+     * ```
+     * const [startPlaying, buffer] = jdunpack<[number, Uint8Array]>(buf, "u8 b[12]")
+     * ```
+     */
+    LoadAudio = 0x80,
+
+    /**
+     * No args. Start playing the audio from the buffer.
+     */
+    Play = 0x81,
+
+    /**
+     * No args. Stop playing the audio.
+     */
+    Stop = 0x82,
+}
+
+export namespace AudioCmdPack {
+    /**
+     * Pack format for 'load_audio' data.
+     */
+    export const LoadAudio = "u8 b[12]"
 }
 
 // Service Barcode reader constants
@@ -4491,7 +4645,7 @@ export enum I2CCmd {
      * The `write_buf` includes the register address if required (first one or two bytes).
      *
      * ```
-     * const [address, numRead, writeBuf] = jdunpack<[number, number, Uint8Array]>(buf, "u8 u8 b")
+     * const [address, numRead, writeBuf] = jdunpack<[number, number, Uint8Array]>(buf, "u8 u8 b[12]")
      * ```
      */
     Transaction = 0x80,
@@ -4499,7 +4653,7 @@ export enum I2CCmd {
     /**
      * report Transaction
      * ```
-     * const [status, readBuf] = jdunpack<[I2CStatus, Uint8Array]>(buf, "u8 b")
+     * const [status, readBuf] = jdunpack<[I2CStatus, Uint8Array]>(buf, "u8 b[12]")
      * ```
      */
 }
@@ -4508,12 +4662,12 @@ export namespace I2CCmdPack {
     /**
      * Pack format for 'transaction' data.
      */
-    export const Transaction = "u8 u8 b"
+    export const Transaction = "u8 u8 b[12]"
 
     /**
      * Pack format for 'transaction' data.
      */
-    export const TransactionReport = "u8 b"
+    export const TransactionReport = "u8 b[12]"
 }
 
 // Service Illuminance constants
@@ -7192,6 +7346,185 @@ export namespace PulseOximeterRegPack {
     export const OxygenError = "u8.8"
 }
 
+// Service PWM constants
+export const SRV_PWM = 0x1aada0c2
+
+export enum PWMMode {
+    // uint8_t
+    PWMDisabled = 0x0,
+    PWMEnabled = 0x1,
+}
+
+export enum PWMReg {
+    /**
+     * Read-only # uint8_t. Return the number of pins supporting PWM.
+     *
+     * ```
+     * const [numPins] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    NumPins = 0x180,
+
+    /**
+     * Read-only. Return the supported frequencies for use by the pins.
+     *
+     * ```
+     * const [frequency] = jdunpack<[number[]]>(buf, "u32[]")
+     * ```
+     */
+    Frequencies = 0x181,
+
+    /**
+     * Read-only # uint8_t. Return the number of pins that can have PWM enabled simultaneously, 0 for no limit.
+     *
+     * ```
+     * const [concurrentPwm] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    ConcurrentPwm = 0x182,
+}
+
+export namespace PWMRegPack {
+    /**
+     * Pack format for 'num_pins' data.
+     */
+    export const NumPins = "u8"
+
+    /**
+     * Pack format for 'frequencies' data.
+     */
+    export const Frequencies = "r: u32"
+
+    /**
+     * Pack format for 'concurrent_pwm' data.
+     */
+    export const ConcurrentPwm = "u8"
+}
+
+export enum PWMCmd {
+    /**
+     * Set the enabled state of PWM on a specific pin by its number. If the maximum number of concurrent PWM pins is exceeded, the command will fail.
+     *
+     * ```
+     * const [pin, mode] = jdunpack<[number, PWMMode]>(buf, "u8 u8")
+     * ```
+     */
+    SetMode = 0x80,
+
+    /**
+     * Set the duty cycle for a specific pin.
+     *
+     * ```
+     * const [pin, dutyCycle] = jdunpack<[number, number]>(buf, "u8 u0.16")
+     * ```
+     */
+    SetDutyCycle = 0x81,
+
+    /**
+     * Set the frequency for a specific pin. If the frequency is not supported, the closest supported frequency will be used instead.
+     *
+     * ```
+     * const [pin, frequency] = jdunpack<[number, number]>(buf, "u8 u32")
+     * ```
+     */
+    SetFrequency = 0x82,
+
+    /**
+     * Argument: pin uint8_t. Get the info about a specific pin by its number.
+     *
+     * ```
+     * const [pin] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    PinInfo = 0x83,
+
+    /**
+     * report PinInfo
+     * ```
+     * const [pin, hwPin, mode, dutyCycle, frequency, label] = jdunpack<[number, number, PWMMode, number, number, string]>(buf, "u8 u8 u8 u0.16 u32 s")
+     * ```
+     */
+
+    /**
+     * Argument: label string (bytes). Get the info about a specific pin by its label.
+     *
+     * ```
+     * const [label] = jdunpack<[string]>(buf, "s")
+     * ```
+     */
+    PinByLabel = 0x84,
+
+    /**
+     * report PinByLabel
+     * ```
+     * const [pin, hwPin, mode, dutyCycle, frequency, label] = jdunpack<[number, number, PWMMode, number, number, string]>(buf, "u8 u8 u8 u0.16 u32 s")
+     * ```
+     */
+
+    /**
+     * Argument: hw_pin uint8_t. Get the info about a specific pin by its hardware pin number.
+     *
+     * ```
+     * const [hwPin] = jdunpack<[number]>(buf, "u8")
+     * ```
+     */
+    PinByHwPin = 0x85,
+
+    /**
+     * report PinByHwPin
+     * ```
+     * const [pin, hwPin, mode, dutyCycle, frequency, label] = jdunpack<[number, number, PWMMode, number, number, string]>(buf, "u8 u8 u8 u0.16 u32 s")
+     * ```
+     */
+}
+
+export namespace PWMCmdPack {
+    /**
+     * Pack format for 'SetMode' data.
+     */
+    export const SetMode = "u8 u8"
+
+    /**
+     * Pack format for 'SetDutyCycle' data.
+     */
+    export const SetDutyCycle = "u8 u0.16"
+
+    /**
+     * Pack format for 'SetFrequency' data.
+     */
+    export const SetFrequency = "u8 u32"
+
+    /**
+     * Pack format for 'pin_info' data.
+     */
+    export const PinInfo = "u8"
+
+    /**
+     * Pack format for 'pin_info' data.
+     */
+    export const PinInfoReport = "u8 u8 u8 u0.16 u32 s"
+
+    /**
+     * Pack format for 'pin_by_label' data.
+     */
+    export const PinByLabel = "s"
+
+    /**
+     * Pack format for 'pin_by_label' data.
+     */
+    export const PinByLabelReport = "u8 u8 u8 u0.16 u32 s"
+
+    /**
+     * Pack format for 'pin_by_hw_pin' data.
+     */
+    export const PinByHwPin = "u8"
+
+    /**
+     * Pack format for 'pin_by_hw_pin' data.
+     */
+    export const PinByHwPinReport = "u8 u8 u8 u0.16 u32 s"
+}
+
 // Service Rain gauge constants
 export const SRV_RAIN_GAUGE = 0x13734c95
 export enum RainGaugeReg {
@@ -7932,13 +8265,22 @@ export enum SerialReg {
     ParityMode = 0x83,
 
     /**
-     * Read-write # uint8_t. A positive, non-zero value indicating the size of the read and write buffers that should be created.
+     * Read-write # uint32_t. A positive, non-zero value indicating the size of the read and write buffers that should be created.
      *
      * ```
-     * const [bufferSize] = jdunpack<[number]>(buf, "u8")
+     * const [bufferSize] = jdunpack<[number]>(buf, "u32")
      * ```
      */
     BufferSize = 0x84,
+
+    /**
+     * Constant # uint32_t. The maximum buffer size supported by the service.
+     *
+     * ```
+     * const [maxBufferSize] = jdunpack<[number]>(buf, "u32")
+     * ```
+     */
+    MaxBufferSize = 0x180,
 }
 
 export namespace SerialRegPack {
@@ -7975,24 +8317,29 @@ export namespace SerialRegPack {
     /**
      * Pack format for 'buffer_size' data.
      */
-    export const BufferSize = "u8"
+    export const BufferSize = "u32"
+
+    /**
+     * Pack format for 'max_buffer_size' data.
+     */
+    export const MaxBufferSize = "u32"
 }
 
 export enum SerialCmd {
     /**
-     * Argument: data bytes. Send a buffer of data over the serial transport.
+     * Argument: data pipe (bytes). Send a buffer of data over the serial transport.
      *
      * ```
-     * const [data] = jdunpack<[Uint8Array]>(buf, "b")
+     * const [data] = jdunpack<[Uint8Array]>(buf, "b[12]")
      * ```
      */
     Send = 0x80,
 
     /**
-     * Argument: data bytes. Raised when a buffer of data is received.
+     * Argument: data pipe (bytes). Raised when a buffer of data is received.
      *
      * ```
-     * const [data] = jdunpack<[Uint8Array]>(buf, "b")
+     * const [data] = jdunpack<[Uint8Array]>(buf, "b[12]")
      * ```
      */
     Received = 0x80,
@@ -8002,12 +8349,12 @@ export namespace SerialCmdPack {
     /**
      * Pack format for 'send' data.
      */
-    export const Send = "b"
+    export const Send = "b[12]"
 
     /**
      * Pack format for 'received' data.
      */
-    export const Received = "b"
+    export const Received = "b[12]"
 }
 
 // Service Servo constants

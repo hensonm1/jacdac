@@ -165,14 +165,15 @@
         },
         {
           "name": "write_buf",
-          "type": "bytes",
-          "storage": 0,
-          "isSimpleType": true
+          "type": "pipe",
+          "storage": 12
         }
       ],
       "unique": true,
+      "packed": true,
+      "pipeType": "transaction",
       "hasReport": true,
-      "packFormat": "u8 u8 b"
+      "packFormat": "u8 u8 b[12]"
     },
     {
       "kind": "report",
@@ -187,13 +188,14 @@
         },
         {
           "name": "read_buf",
-          "type": "bytes",
-          "storage": 0,
-          "isSimpleType": true
+          "type": "pipe",
+          "storage": 12
         }
       ],
+      "packed": true,
       "secondary": true,
-      "packFormat": "u8 b"
+      "pipeType": "transaction",
+      "packFormat": "u8 b[12]"
     }
   ],
   "tags": [
